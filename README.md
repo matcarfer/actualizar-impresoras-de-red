@@ -1,44 +1,65 @@
-# Actualizar Impresoras de RED
+<p align="center"><img src="docs/icon.png" width="96" alt="Actualizar Impresoras de RED"></p>
 
-Script de PowerShell para Windows que **reinstala desde cero las impresoras de red** de una PC: reinicia la cola de impresión, busca las impresoras de su subred, borra las configuraciones viejas e instala cada impresora con el driver que ya tiene la PC.
+<h1 align="center">Actualizar Impresoras de RED</h1>
 
-Está pensado para soporte técnico: se ejecuta con doble clic, casi sin preguntas, y al final muestra un resultado tipo semáforo (**VERDE / AMARILLO / ROJO**) que le dice al técnico qué hacer.
+<h2 align="center"><a href="https://github.com/matcarfer/actualizar-impresoras-de-red/releases/download/v2.5/Actualizar_Impresoras_v2.5.zip">⬇ Descargar v2.5 (ZIP)</a></h2>
 
-![Captura de pantalla](docs/captura.png)
+<p align="center">
+  <b>Español</b> · <a href="README.en.md">English</a><br><br>
+  <a href="https://cafecito.app/matcarfer">☕ Cafecito</a> · <a href="https://www.matecito.co/matcarfer">🧉 Matecito</a> · <a href="https://link.mercadopago.com.ar/matcarfer">💙 Mercado Pago</a> · <a href="https://ko-fi.com/matcarfer">☕ Ko-fi</a> · <a href="https://www.patreon.com/matcarfer">❤ Patreon</a> · <a href="https://github.com/sponsors/matcarfer">💖 GitHub Sponsors</a>
+</p>
 
-> ⚠️ **Descargo de responsabilidad:** este software se entrega "tal cual", **sin ninguna garantía**. El creador **no se hace cargo de nada**: ni de su funcionamiento, ni de daños, pérdidas de configuración o cualquier otra consecuencia de su uso. Quien lo ejecuta, lo modifica o lo distribuye lo hace bajo su propia y exclusiva responsabilidad. **Pruébelo primero en una PC de prueba.**
+<p align="center">
+Reinstala desde cero las impresoras de red de una PC: reinicia la cola de impresión, busca las impresoras de su subred, borra lo viejo e instala cada una con el driver que ya tiene la PC.<br>
+<b>Compatible con Windows 10 a 11 (PowerShell 5.1).</b>
+</p>
 
----
+<p align="center">
+  <img src="docs/captura.png" width="90%" alt="Actualizar Impresoras de RED">
+</p>
 
-## Qué hace
+**Cómo se usa:** descomprimí el ZIP en una carpeta y hacé doble clic en `Actualizar_Impresoras_v2.5.bat`. Pide permisos de administrador solo. Al final muestra un semáforo (**VERDE / AMARILLO / ROJO**), te deja elegir la impresora predeterminada con las flechas y abrir los paneles de impresión.
+
+> ⚠️ **Probalo primero en una PC de prueba.** Borra las impresoras de red y sus puertos antes de reinstalarlas. Se entrega tal cual: el creador **no se hace cargo de nada**.
+
+**Marcas:** HP, Ricoh, Samsung, Lexmark, OKI y Xerox. **No toca** impresoras USB, PDF ni drivers. **No descarga drivers:** tienen que estar instalados.
+
+<details><summary>Qué hace, paso a paso</summary>
 
 | Paso | Acción |
 |---|---|
 | 0 | Verifica permisos de administrador y anota la impresora predeterminada actual. |
 | 1 | Reinicia la cola de impresión (Spooler) y borra trabajos trabados. |
 | 2 | Detecta sola la red principal de la PC y su subred (más las subredes adicionales, si se configuraron). |
-| 3 | Escanea la subred: ping en paralelo, luego SNMP (marca, modelo, serial, nombre). Confirma que cada equipo **sea una impresora** (SNMP o puertos 9100/631/515), así un switch o una PC de la misma marca no se instalan. |
-| 4 | Busca el driver más nuevo **ya instalado** para cada marca y muestra la tabla de equipos encontrados. |
-| 5 | **Solo si hay algo para instalar**, borra impresoras de red, conexiones, puertos TCP/IP y WSD, e íconos fantasma. Si no hay nada instalable, no borra nada. |
+| 3 | Ping en paralelo y SNMP (marca, modelo, serial, nombre). Confirma que cada equipo **sea una impresora** (SNMP o puertos 9100/631/515): un switch o una PC de la misma marca no se instalan. |
+| 4 | Busca el driver más nuevo **ya instalado** para cada marca y muestra la tabla de equipos. |
+| 5 | **Solo si hay algo para instalar**, borra impresoras de red, conexiones, puertos TCP/IP y WSD, e íconos fantasma. |
 | 6 | Instala cada impresora con un puerto TCP/IP nuevo. Nombre: serial > nombre de red > `IMP_<ip>`. |
-| Fin | Resultado semáforo, inventario CSV, menú con flechas para elegir la impresora predeterminada (marca cuál se parece a la que había antes) y menú para abrir **Administración de impresión** y/o **Impresoras y escáneres** (los 2 por defecto). |
+| Fin | Semáforo, inventario CSV, menú para elegir la predeterminada (marca cuál había antes) y menú para abrir **Administración de impresión** y/o **Impresoras y escáneres**. |
 
-**Marcas soportadas:** HP, Ricoh, Samsung, Lexmark, OKI y Xerox (se agregan en la tabla `$Marcas`).
+</details>
 
-**No toca:** impresoras USB, "PDF24", "Microsoft Print to PDF" ni los drivers instalados. **No descarga ni instala drivers.**
+<details><summary>Configurar la red (opcional)</summary>
 
-## Requisitos
+No hace falta. Escanea la subred de la PC (los 3 primeros números de su IP) en los hosts `.180` a `.199`. Ejemplo: PC `192.168.1.57` → `192.168.1.180` a `192.168.1.199`.
 
-- Windows 10/11 con **Windows PowerShell 5.1**.
-- Permisos de administrador (el `.bat` los pide solo).
-- Los **drivers de cada marca ya instalados** en la PC.
-- Impresoras con SNMP v1 habilitado (comunidad `public` por defecto).
+Para cambiarlo, copiá `config.local.ejemplo.ps1` como **`config.local.ps1`** en la misma carpeta y editá:
 
-## Uso
+```powershell
+$HostsAEscanear      = @(180..199) + @(230, 231)   # ultimo numero de las IPs
+$SubredesAdicionales = @('10.20.30')               # otras subredes (opcional)
+```
 
-1. Descargar `Actualizar_Impresoras_vX.Y.bat` y `Script_vX.Y.ps1` (X.Y = versiÃ³n, ej: 2.5) en la misma carpeta. Los 2 tienen que ser **de la misma versiÃ³n**: el `.bat` ejecuta el script de su misma versiÃ³n.
-2. Configurar la red (ver abajo).
-3. Doble clic en `Actualizar_Impresoras_vX.Y.bat`.
+El detalle de cada opción está en la sección **CONFIGURACION** del script.
+
+</details>
+
+<details><summary>Requisitos, consola y archivos que genera</summary>
+
+- Windows 10 a 11 con **Windows PowerShell 5.1** y permisos de administrador.
+- Drivers de cada marca **ya instalados**.
+- Impresoras con SNMP v1 (comunidad `public`).
+- El `.bat` y el `.ps1` tienen que ser **de la misma versión**.
 
 Desde una consola de administrador:
 
@@ -48,55 +69,39 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Script_v2.5.ps1 -SinInvent
 Get-Help .\Script_v2.5.ps1 -Full                                                       # ayuda completa
 ```
 
-## Configurar la red
-
-**No hay que configurar la red.** El script detecta solo la red principal de la PC (la conexión con puerta de enlace; ignora adaptadores virtuales y VPN), se queda con su subred (los 3 primeros números de la IP) y escanea esa subred en los números finales configurados. Ejemplo: PC `192.168.1.57` → escanea `192.168.1.180` a `192.168.1.199`.
-
-Para cambiar **qué** se escanea, copiar `config.local.ejemplo.ps1` como **`config.local.ps1`** (en la misma carpeta) y editar:
-
-```powershell
-# Ultimo numero de las IPs a escanear: rangos con .. y sueltos con comas.
-$HostsAEscanear = @(180..199) + @(230, 231)
-
-# Otras subredes para escanear ademas de la de la PC (opcional).
-$SubredesAdicionales = @('10.20.30')
-```
-
-`config.local.ps1` está en `.gitignore`: sus datos no se publican. La explicación detallada de cada opción está en la sección **CONFIGURACION** del script.
-
-## Archivos que genera
-
 | Archivo | Contenido |
 |---|---|
 | `ScanAndInstall_Log_AAAA-MM-DD_HH-MM-SS.txt` | Log completo para diagnóstico. La primera línea es el resultado. |
-| `Inventario_Impresoras_AAAA-MM-DD_HH-MM-SS.csv` | Equipos detectados (separador `;`, se abre con Excel). Se desactiva con `-SinInventario`. |
+| `Inventario_Impresoras_AAAA-MM-DD_HH-MM-SS.csv` | Equipos detectados (separador `;`). Se desactiva con `-SinInventario`. |
 
-## Códigos de salida
-
-| Código | Semáforo | Significado |
+| Código de salida | Semáforo | Significado |
 |---|---|---|
 | 0 | VERDE | Todas las impresoras se instalaron. |
-| 1 | AMARILLO | Alguna quedó sin instalar (falta driver o error), o no había nada instalable. |
-| 2 | ROJO | Error grave: sin permisos, el Spooler no arranca o la PC no tiene red. |
+| 1 | AMARILLO | Alguna quedó sin instalar, o no había nada instalable (en ese caso no borra nada). |
+| 2 | ROJO | Sin permisos, el Spooler no arranca o la PC no tiene red. |
 
-## Limitaciones conocidas
+</details>
 
-- El script corre elevado: si se elevan permisos con **otra cuenta** de administrador, las conexiones de usuario y la impresora predeterminada que se tocan son las de esa cuenta.
-- Si hay varios drivers de una marca, se usa el de versión más alta en el nombre (`(vX.Y.Z)`); si ninguno tiene versión, el primero que encuentra.
-- Equipos que no responden SNMP se identifican por la MAC (solo misma subred) y deben tener un puerto de impresión abierto.
+<details><summary>Limitaciones conocidas</summary>
 
-## Uso de inteligencia artificial
+- Si se elevan permisos con **otra cuenta** de administrador, las conexiones de usuario y la predeterminada que se tocan son las de esa cuenta.
+- Con varios drivers de una marca usa el de versión más alta en el nombre (`(vX.Y.Z)`); si ninguno tiene versión, el primero.
+- Un equipo sin SNMP se identifica por la MAC (solo misma subred) y tiene que tener un puerto de impresión abierto.
 
-Partes de este proyecto (revisión, corrección de errores, reorganización, comentarios, interfaz y documentación) se hicieron con asistencia de IA (**Claude, de Anthropic**), bajo la dirección, prueba y revisión del creador. Como con cualquier código, revíselo antes de usarlo en su red.
+</details>
 
-## Licencia
+<details><summary>Si Windows o el antivirus avisa</summary>
 
-Copyright (C) 2025-2026 Matías Ferrero.
+El `.bat` y el `.ps1` no están firmados. Son texto: podés abrirlos y leer todo lo que hacen antes de ejecutarlos.
 
-Este programa es **software libre**: puede redistribuirlo y/o modificarlo bajo los términos de la **Licencia Pública General GNU versión 3** (o, a su elección, cualquier versión posterior), publicada por la Free Software Foundation. Se distribuye **SIN NINGUNA GARANTÍA**. Ver el archivo [LICENSE](LICENSE).
+</details>
 
-## Creador
+**Código abierto** con asistencia de IA (Claude, de Anthropic), bajo la dirección, prueba y revisión del creador. Cambios: [CHANGELOG.md](CHANGELOG.md).
 
-**Matías Ferrero** — GitHub: [matcarfer](https://github.com/matcarfer)
+<p align="center">
+  <a href="https://github.com/matcarfer/biblioteca">📚 Biblioteca de software</a>
+</p>
 
-Historial de cambios: [CHANGELOG.md](CHANGELOG.md)
+---
+
+<sub>Por <b>Matías Ferrero</b> (<a href="https://github.com/matcarfer">matcarfer</a>). Software libre: <a href="LICENSE">GPL-3.0-or-later</a> (<a href="LICENSE.en">texto oficial</a>). Se ofrece tal cual, sin garantía; usalo bajo tu responsabilidad. Las donaciones son voluntarias.</sub>
