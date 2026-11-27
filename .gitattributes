@@ -1,0 +1,5 @@
+# Los .bat y .ps1 son de Windows: siempre con fin de linea CRLF
+# (un .bat con fin de linea LF puede fallar en los saltos a etiquetas).
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+*.png  binary

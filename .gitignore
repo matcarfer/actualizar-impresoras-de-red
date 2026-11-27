@@ -1,0 +1,11 @@
+# Configuracion de la red local (datos propios de cada area: NO publicar)
+config.local.ps1
+
+# Archivos que genera el script al ejecutarse
+ScanAndInstall_Log_*.txt
+Inventario_Impresoras_*.csv
+
+# Copias de trabajo y pruebas
+*PRUEBA*
+Prueba_*.bat
+*.bak
