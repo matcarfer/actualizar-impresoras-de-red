@@ -2,106 +2,106 @@
 
 <h1 align="center">Actualizar Impresoras de RED</h1>
 
-<h2 align="center"><a href="https://github.com/matcarfer/actualizar-impresoras-de-red/releases/download/v2.5/Actualizar_Impresoras_v2.5.zip">⬇ Descargar v2.5 (ZIP)</a></h2>
+<h2 align="center"><a href="https://github.com/matcarfer/actualizar-impresoras-de-red/releases/download/v2.5/Actualizar_Impresoras_v2.5.zip">⬇ Download v2.5 (ZIP)</a></h2>
 
 <p align="center">
-  <b>Español</b> · <a href="README.en.md">English</a><br><br>
+  <b>English</b> · <a href="README.es.md">Español</a><br><br>
   <a href="https://cafecito.app/matcarfer">☕ Cafecito</a> · <a href="https://link.mercadopago.com.ar/matcarfer">💙 Mercado Pago</a> · <a href="https://ko-fi.com/matcarfer">☕ Ko-fi</a> · <a href="https://www.patreon.com/matcarfer">❤ Patreon</a> · <a href="https://github.com/sponsors/matcarfer">💖 GitHub Sponsors</a>
 </p>
 
 <p align="center">
-Reinstala desde cero las impresoras de red de una PC: reinicia la cola de impresión, busca las impresoras de su subred, borra lo viejo e instala cada una con el driver que ya tiene la PC.<br>
-<b>Compatible con Windows 10 a 11 (PowerShell 5.1).</b>
+Reinstalls a PC's network printers from scratch: restarts the print spooler, finds the printers on its subnet, removes the old ones and installs each one with the driver the PC already has.<br>
+<b>Compatible with Windows 10 to 11 (PowerShell 5.1). Interface in Spanish.</b>
 </p>
 
 <p align="center">
   <img src="docs/captura.png" width="90%" alt="Actualizar Impresoras de RED">
 </p>
 
-**Cómo se usa:** descomprimí el ZIP en una carpeta y hacé doble clic en `Actualizar_Impresoras_v2.5.bat`. Pide permisos de administrador solo. Al final muestra un semáforo (**VERDE / AMARILLO / ROJO**), te deja elegir la impresora predeterminada con las flechas y abrir los paneles de impresión.
+**How to use:** unzip it into a folder and double-click `Actualizar_Impresoras_v2.5.bat`. It asks for administrator rights by itself. At the end it shows a traffic light (**GREEN / YELLOW / RED**), lets you pick the default printer with the arrow keys and open the print panels.
 
-> ⚠️ **Probalo primero en una PC de prueba.** Borra las impresoras de red y sus puertos antes de reinstalarlas. Se entrega tal cual: el creador **no se hace cargo de nada**.
+> ⚠️ **Try it on a test PC first.** It removes network printers and their ports before reinstalling them. Provided as is: the author **takes no responsibility for anything**.
 
-**Marcas:** HP, Ricoh, Samsung, Lexmark, OKI y Xerox. **No toca** impresoras USB, PDF ni drivers. **No descarga drivers:** tienen que estar instalados.
+**Brands:** HP, Ricoh, Samsung, Lexmark, OKI and Xerox. **Does not touch** USB printers, PDF printers or drivers. **Does not download drivers:** they must already be installed.
 
-<details><summary>Qué hace, paso a paso</summary>
+<details><summary>What it does, step by step</summary>
 
-| Paso | Acción |
+| Step | Action |
 |---|---|
-| 0 | Verifica permisos de administrador y anota la impresora predeterminada actual. |
-| 1 | Reinicia la cola de impresión (Spooler) y borra trabajos trabados. |
-| 2 | Detecta sola la red principal de la PC y su subred (más las subredes adicionales, si se configuraron). |
-| 3 | Ping en paralelo y SNMP (marca, modelo, serial, nombre). Confirma que cada equipo **sea una impresora** (SNMP o puertos 9100/631/515): un switch o una PC de la misma marca no se instalan. |
-| 4 | Busca el driver más nuevo **ya instalado** para cada marca y muestra la tabla de equipos. |
-| 5 | **Solo si hay algo para instalar**, borra impresoras de red, conexiones, puertos TCP/IP y WSD, e íconos fantasma. |
-| 6 | Instala cada impresora con un puerto TCP/IP nuevo. Nombre: serial > nombre de red > `IMP_<ip>`. |
-| Fin | Semáforo, inventario CSV, menú para elegir la predeterminada (marca cuál había antes) y menú para abrir **Administración de impresión** y/o **Impresoras y escáneres**. |
+| 0 | Checks administrator rights and records the current default printer. |
+| 1 | Restarts the print spooler and clears stuck jobs. |
+| 2 | Detects the PC's main network and subnet (plus additional subnets, if configured). |
+| 3 | Parallel ping and SNMP (brand, model, serial, name). Confirms each device **is a printer** (SNMP or ports 9100/631/515): a switch or PC of the same brand is never installed. |
+| 4 | Finds the newest **already installed** driver for each brand and shows the device table. |
+| 5 | **Only if there is something to install**, removes network printers, connections, TCP/IP and WSD ports, and ghost icons. |
+| 6 | Installs each printer on a new TCP/IP port. Name: serial > network name > `IMP_<ip>`. |
+| End | Traffic light, CSV inventory, menu to pick the default printer (marks the previous one) and menu to open **Print Management** and/or **Printers & scanners**. |
 
 </details>
 
-<details><summary>Configurar la red (opcional)</summary>
+<details><summary>Network setup (optional)</summary>
 
-No hace falta. Escanea la subred de la PC (los 3 primeros números de su IP) en los hosts `.180` a `.199`. Ejemplo: PC `192.168.1.57` → `192.168.1.180` a `192.168.1.199`.
+Not needed. It scans the PC's subnet (first 3 numbers of its IP) on hosts `.180` to `.199`. Example: PC `192.168.1.57` → `192.168.1.180` to `192.168.1.199`.
 
-Para cambiarlo, copiá `config.local.ejemplo.ps1` como **`config.local.ps1`** en la misma carpeta y editá:
+To change it, copy `config.local.ejemplo.ps1` as **`config.local.ps1`** in the same folder and edit:
 
 ```powershell
-$HostsAEscanear      = @(180..199) + @(230, 231)   # ultimo numero de las IPs
-$SubredesAdicionales = @('10.20.30')               # otras subredes (opcional)
+$HostsAEscanear      = @(180..199) + @(230, 231)   # last number of the IPs
+$SubredesAdicionales = @('10.20.30')               # other subnets (optional)
 ```
 
-El detalle de cada opción está en la sección **CONFIGURACION** del script.
+Every option is explained in the **CONFIGURACION** section of the script.
 
 </details>
 
-<details><summary>Requisitos, consola y archivos que genera</summary>
+<details><summary>Requirements, console and generated files</summary>
 
-- Windows 10 a 11 con **Windows PowerShell 5.1** y permisos de administrador.
-- Drivers de cada marca **ya instalados**.
-- Impresoras con SNMP v1 (comunidad `public`).
-- El `.bat` y el `.ps1` tienen que ser **de la misma versión**.
+- Windows 10 to 11 with **Windows PowerShell 5.1** and administrator rights.
+- Drivers for each brand **already installed**.
+- Printers with SNMP v1 (community `public`).
+- The `.bat` and the `.ps1` must be **the same version**.
 
-Desde una consola de administrador:
+From an administrator console:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Script_v2.5.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Script_v2.5.ps1 -SinInventario   # sin CSV
-Get-Help .\Script_v2.5.ps1 -Full                                                       # ayuda completa
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Script_v2.5.ps1 -SinInventario   # no CSV
+Get-Help .\Script_v2.5.ps1 -Full                                                       # full help
 ```
 
-| Archivo | Contenido |
+| File | Content |
 |---|---|
-| `ScanAndInstall_Log_AAAA-MM-DD_HH-MM-SS.txt` | Log completo para diagnóstico. La primera línea es el resultado. |
-| `Inventario_Impresoras_AAAA-MM-DD_HH-MM-SS.csv` | Equipos detectados (separador `;`). Se desactiva con `-SinInventario`. |
+| `ScanAndInstall_Log_YYYY-MM-DD_HH-MM-SS.txt` | Full diagnostic log. The first line is the result. |
+| `Inventario_Impresoras_YYYY-MM-DD_HH-MM-SS.csv` | Detected devices (`;` separator). Disabled with `-SinInventario`. |
 
-| Código de salida | Semáforo | Significado |
+| Exit code | Light | Meaning |
 |---|---|---|
-| 0 | VERDE | Todas las impresoras se instalaron. |
-| 1 | AMARILLO | Alguna quedó sin instalar, o no había nada instalable (en ese caso no borra nada). |
-| 2 | ROJO | Sin permisos, el Spooler no arranca o la PC no tiene red. |
+| 0 | GREEN | All printers were installed. |
+| 1 | YELLOW | Some were not installed, or nothing was installable (then nothing is removed). |
+| 2 | RED | No admin rights, the spooler does not start or the PC has no network. |
 
 </details>
 
-<details><summary>Limitaciones conocidas</summary>
+<details><summary>Known limitations</summary>
 
-- Si se elevan permisos con **otra cuenta** de administrador, las conexiones de usuario y la predeterminada que se tocan son las de esa cuenta.
-- Con varios drivers de una marca usa el de versión más alta en el nombre (`(vX.Y.Z)`); si ninguno tiene versión, el primero.
-- Un equipo sin SNMP se identifica por la MAC (solo misma subred) y tiene que tener un puerto de impresión abierto.
-
-</details>
-
-<details><summary>Si Windows o el antivirus avisa</summary>
-
-El `.bat` y el `.ps1` no están firmados. Son texto: podés abrirlos y leer todo lo que hacen antes de ejecutarlos.
+- If rights are elevated with **another** administrator account, the user connections and default printer touched are that account's.
+- With several drivers of one brand it uses the highest version in the name (`(vX.Y.Z)`); if none has a version, the first one.
+- A device without SNMP is identified by its MAC (same subnet only) and must have a print port open.
 
 </details>
 
-**Código abierto** con asistencia de IA (Claude, de Anthropic), bajo la dirección, prueba y revisión del creador. Cambios: [CHANGELOG.md](CHANGELOG.md).
+<details><summary>If Windows or the antivirus warns</summary>
+
+The `.bat` and the `.ps1` are not signed. They are plain text: you can open them and read everything they do before running them.
+
+</details>
+
+**Open source**, made with AI assistance (Claude, by Anthropic) under the author's direction, testing and review. Changes: [CHANGELOG.md](CHANGELOG.md) (Spanish).
 
 <p align="center">
-  <a href="https://github.com/matcarfer/biblioteca">📚 Biblioteca de software</a>
+  <a href="https://github.com/matcarfer/biblioteca">📚 Software library</a>
 </p>
 
 ---
 
-<sub>Por <b>Matías Ferrero</b> (<a href="https://github.com/matcarfer">matcarfer</a>). Software libre: <a href="LICENSE">GPL-3.0-or-later</a> (<a href="LICENSE.en">texto oficial</a>). Se ofrece tal cual, sin garantía; usalo bajo tu responsabilidad. Las donaciones son voluntarias.</sub>
+<sub>By <b>Matías Ferrero</b> (<a href="https://github.com/matcarfer">matcarfer</a>). Free software: <a href="LICENSE.en">GPL-3.0-or-later</a> (<a href="LICENSE">Spanish summary</a>). Provided as is, without warranty; use at your own risk. Donations are voluntary.</sub>
